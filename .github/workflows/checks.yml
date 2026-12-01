@@ -40,10 +40,13 @@ jobs:
       - run: npm run check
       - run: npm run build
       - name: Check every link in the built site
+        # GitHub answers runners' requests for some github.com pages with 503
+        # or 429. Those say nothing about the link, so they pass; a 404 still fails.
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress
+            --accept '100..=103,200..=299,429,503'
             --root-dir ${{ github.workspace }}/dist
             --remap 'https://brandon-fox.github.io/ file://${{ github.workspace }}/dist/'
             --exclude 'linkedin\.com'
