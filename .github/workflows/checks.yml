@@ -50,7 +50,7 @@ jobs:
             --no-progress
             --accept '100..=103,200..=299,429,503'
             --root-dir ${{ github.workspace }}/dist
-            --remap 'https://brandon-fox.github.io/ file://${{ github.workspace }}/dist/'
+            --remap 'https://brandonlouisfox.dev/ file://${{ github.workspace }}/dist/'
             --exclude 'linkedin\.com'
             --exclude 'mailto:'
             --exclude-path dist/_astro
