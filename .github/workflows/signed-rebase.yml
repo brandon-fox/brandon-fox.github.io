@@ -201,11 +201,17 @@ jobs:
                   continue;
                 }
 
-                // Don't overwrite work pushed while this run was rebasing.
-                const { data: now } = await github.rest.pulls.get({ owner, repo, pull_number: pr.number });
-                if (now.head.sha !== headSha) { await dropTmp(); results.push([pr.number, 'skipped: branch moved during rebase']); continue; }
-                await github.rest.git.updateRef({ owner, repo, ref: `heads/${headRef}`, sha: res.tip, force: true });
+                // Publish atomically: the push only lands if the PR branch is still at
+                // the head this run rebased, so work pushed meanwhile is never lost.
+                await github.rest.git.updateRef({ owner, repo, ref: `heads/${TMP}${pr.number}`, sha: res.tip, force: true });
+                await out(['fetch', '--no-tags', 'origin', `+refs/heads/${TMP}${pr.number}:refs/remotes/origin/${TMP}${pr.number}`]);
+                const publish = await git(['push', `--force-with-lease=refs/heads/${headRef}:${headSha}`, 'origin', `${res.tip}:refs/heads/${headRef}`]);
                 await dropTmp();
+                if (publish.exitCode !== 0) {
+                  const moved = /stale info|fetch first|rejected/i.test(publish.stderr);
+                  results.push([pr.number, moved ? 'skipped: branch moved during rebase' : `error: publish refused (${publish.stderr.trim().split('\n').pop()})`]);
+                  continue;
+                }
                 rebased += 1;
                 await unflag(pr);
 
