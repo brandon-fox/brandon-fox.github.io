@@ -40,7 +40,9 @@ Rules the workflow follows:
 - On a conflict, merge commits, workflow-file changes the token cannot push, or
   a commit GitHub would not verify: changes nothing, labels the PR
   `needs-rebase`, and keeps one comment up to date.
-- Never overwrites a branch that moved while it was rebasing.
+- Never overwrites a branch that moved while it was rebasing: it publishes with
+  `git push --force-with-lease` against the head it rebased, so the check and
+  the update are one atomic step.
 - Rebases at most ten PRs a run.
 
 ### Stage 1: built-in token (now)

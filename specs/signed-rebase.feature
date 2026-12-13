@@ -35,6 +35,14 @@ Feature: Keep open PRs rebased with signed commits
     Then the PR branch is unchanged
     And any needs-rebase label is removed
 
+  Scenario: Work pushed during a rebase is never lost
+    Given an open PR whose branch is behind main
+    And someone pushes to the PR branch while the workflow is rebasing it
+    When the workflow publishes the rebased commits
+    Then the publish is refused because the branch is no longer at the head it rebased
+    And the PR branch keeps the newly pushed commit
+    And the run reports the PR as skipped because the branch moved
+
   Scenario Outline: The workflow refuses to guess
     Given an open PR where <condition>
     When the workflow runs
